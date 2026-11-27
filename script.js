@@ -1,4 +1,4 @@
-// Acervo Oficial Unificado: RAL Classic Completo + Pantone + Belas Artes (Óleo, Aquarela, Acrílica, Guache, Pastel) + Padrões W3C
+﻿// Acervo Oficial Unificado: RAL Classic Completo + Pantone + Belas Artes (Óleo, Aquarela, Acrílica, Guache, Pastel) + Padrões W3C
 const CATALOGO_UNIFICADO = [
   // === CATÁLOGO OFICIAL RAL CLASSIC (Série 1000 - Amarelos e Beges) ===
   { nome: 'Bege Verde', hex: '#BEBD7F', tecnica: 'RAL 1000', grupo: 'ral' },
@@ -591,6 +591,7 @@ function iniciarJogo() {
 
   const cfg = CONFIG_NIVEL[totalPares] || { cols: 8, colsMobile: 5, compacto: false, rotulo: 'Nível' };
   tabuleiro.style.setProperty('--cols', cfg.cols);
+  tabuleiro.style.setProperty('--rows', Math.ceil((totalPares * 2) / cfg.cols));
   tabuleiro.style.setProperty('--cols-mobile', cfg.colsMobile);
   tabuleiro.classList.toggle('compacto', cfg.compacto);
 
