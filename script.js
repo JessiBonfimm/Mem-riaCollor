@@ -504,7 +504,7 @@ function selecionarCoresDaFase(quantidade, nivel, fase) {
   const base = obterAcervoFiltrado();
   const totalBase = base.length;
   const ciclo = Math.floor(((fase - 1) * quantidade) / totalBase);
-  const acervoEmbaralhado = embaralharComSeed(base, nivel * 9973 + ciclo * 6151 + catalogoAtual.length * 131);
+  const acervoEmbaralhado = embaralharAleatorio(base);
 
   const inicio = ((fase - 1) * quantidade) % totalBase;
   const selecionadas = [];
@@ -772,3 +772,40 @@ totalPares = Number(elNivel.value);
 catalogoAtual = elFiltro.value;
 carregarFaseDoNivel();
 iniciarJogo();
+
+// === NAVEGAÇÃO HOME (LOBBY) <-> ARENA DE JOGO ===
+(function configurarHome() {
+  const btnEntrar = document.getElementById('btn-entrar-jogo');
+  const btnVoltar = document.getElementById('btn-voltar-home');
+  const homeCat = document.getElementById('home-catalogo');
+  const homeNiv = document.getElementById('home-nivel');
+  const homeBadge = document.getElementById('home-badge-cores');
+
+  if (homeBadge && typeof CATALOGO_UNIFICADO !== 'undefined') {
+    homeBadge.textContent = `${CATALOGO_UNIFICADO.length} cores oficiais`;
+  }
+
+  if (btnEntrar) {
+    btnEntrar.addEventListener('click', () => {
+      if (homeCat) elFiltro.value = homeCat.value;
+      if (homeNiv) elNivel.value = homeNiv.value;
+      catalogoAtual = elFiltro.value;
+      totalPares = Number(elNivel.value);
+      carregarFaseDoNivel();
+      document.body.classList.remove('na-home');
+      document.body.classList.add('em-jogo');
+      iniciarJogo();
+    });
+  }
+
+  if (btnVoltar) {
+    btnVoltar.addEventListener('click', () => {
+      pararCronometro();
+      if (homeCat) homeCat.value = elFiltro.value;
+      if (homeNiv) homeNiv.value = elNivel.value;
+      document.body.classList.remove('em-jogo');
+      document.body.classList.add('na-home');
+    });
+  }
+})();
+
