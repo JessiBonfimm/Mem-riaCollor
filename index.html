@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="MemóriaCollor — Jogo da memória interativo com acervo oficial de cores RAL Classic, Pantone, Tintas Artísticas e W3C." />
+  <title>MemóriaCollor — Estúdio Cromático &amp; Jogo da Memória</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="bg-glow bg-glow-1" aria-hidden="true"></div>
+  <div class="bg-glow bg-glow-2" aria-hidden="true"></div>
+
+  <main class="app-shell">
+    <!-- Cabeçalho Principal -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <span class="swatch s1"></span>
+          <span class="swatch s2"></span>
+          <span class="swatch s3"></span>
+        </div>
+        <div class="brand-text">
+          <div class="brand-title-row">
+            <h1>MemóriaCollor</h1>
+            <span class="badge-acervo" id="badge-total-cores">0 cores oficiais</span>
+          </div>
+          <p>Desafio visual de memória com catálogos RAL Classic, Pantone, Belas Artes e W3C.</p>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <div class="control-group">
+          <label for="filtro-catalogo" class="control-label">Catálogo</label>
+          <select id="filtro-catalogo" class="control-select">
+            <option value="todos" selected>Acervo Completo</option>
+            <option value="ral">RAL Classic (Indústria)</option>
+            <option value="pantone">Pantone (Design &amp; Moda)</option>
+            <option value="tintas">Belas Artes (Óleo, Aquarela, Guache)</option>
+            <option value="w3c">Padrões Web (W3C / CSS)</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <label for="nivel" class="control-label">Dificuldade</label>
+          <select id="nivel" class="control-select">
+            <option value="20" selected>Fácil · 20 pares (40 cartas)</option>
+            <option value="40">Médio · 40 pares (80 cartas)</option>
+            <option value="60">Difícil · 60 pares (120 cartas)</option>
+            <option value="100">Extrema · 100 pares (200 cartas)</option>
+          </select>
+        </div>
+
+        <div class="action-buttons">
+          <div class="phase-stepper" role="group" aria-label="Navegação de fases">
+            <button type="button" id="btn-fase-anterior" class="btn btn-ghost btn-icon" title="Fase anterior" aria-label="Fase anterior">←</button>
+            <span class="phase-pill" id="fase-pill">Fase 1</span>
+            <button type="button" id="btn-proxima-fase" class="btn btn-ghost btn-icon" title="Próxima fase" aria-label="Próxima fase">→</button>
+          </div>
+
+          <button type="button" id="btn-espiar" class="btn btn-secondary" title="Revela o tabuleiro por 3 segundos (1x por partida)">
+            <span class="btn-dot"></span> Espiar (3s)
+          </button>
+
+          <button type="button" id="btn-som" class="btn btn-ghost btn-icon" title="Ativar ou silenciar efeitos sonoros" aria-label="Alternar som">🔊</button>
+
+          <button type="button" id="btn-reiniciar" class="btn btn-primary">Reiniciar</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Painel de Métricas (HUD) -->
+    <section class="hud-grid" aria-label="Estatísticas da partida">
+      <article class="hud-card">
+        <span class="hud-label">Progresso</span>
+        <div class="hud-value-row">
+          <strong class="hud-value" id="pares">0 / 20</strong>
+          <span class="hud-sub" id="percentual">0%</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="barra-progresso" style="width: 0%"></div>
+        </div>
+      </article>
+
+      <article class="hud-card">
+        <span class="hud-label">Jogadas</span>
+        <div class="hud-value-row">
+          <strong class="hud-value" id="jogadas">0</strong>
+          <span class="hud-sub" id="precisao">100% precisão</span>
+        </div>
+      </article>
+
+      <article class="hud-card">
+        <span class="hud-label">Cronômetro</span>
+        <div class="hud-value-row">
+          <strong class="hud-value mono" id="tempo">00:00</strong>
+          <span class="hud-sub">tempo ativo</span>
+        </div>
+      </article>
+
+      <article class="hud-card">
+        <span class="hud-label">Recorde da Fase</span>
+        <div class="hud-value-row">
+          <strong class="hud-value" id="recorde">--</strong>
+          <span class="hud-sub" id="fase-atual-sub">Nível Fácil · Fase 1</span>
+        </div>
+      </article>
+    </section>
+
+    <!-- Tabuleiro de Cartas -->
+    <section class="board-wrapper">
+      <div class="tabuleiro" id="tabuleiro" aria-label="Tabuleiro de cartas cromáticas"></div>
+    </section>
+
+    <!-- Rodapé Discreto -->
+    <footer class="app-footer">
+      <span>MemóriaCollor · Catálogo Oficial Unificado (RAL, Pantone, Color Index &amp; W3C)</span>
+      <span>Passe o cursor sobre uma carta aberta para inspecionar o código técnico e HEX.</span>
+    </footer>
+  </main>
+
+  <!-- Modal de Conclusão de Fase -->
+  <div class="modal-backdrop" id="modal-vitoria" role="dialog" aria-modal="true" aria-labelledby="titulo-vitoria">
+    <div class="modal-card">
+      <div class="modal-badge" id="modal-badge-recorde">Fase Concluída</div>
+      <h2 id="titulo-vitoria">Fase 1 Dominada!</h2>
+      <p class="modal-desc" id="resumo-vitoria">Você combinou todos os pares oficiais.</p>
+
+      <div class="modal-stats">
+        <div class="m-stat">
+          <span>Jogadas</span>
+          <strong id="stat-jogadas">0</strong>
+        </div>
+        <div class="m-stat">
+          <span>Tempo</span>
+          <strong id="stat-tempo" class="mono">00:00</strong>
+        </div>
+        <div class="m-stat">
+          <span>Precisão</span>
+          <strong id="stat-precisao">100%</strong>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" id="btn-repetir-fase" class="btn btn-secondary">Repetir Fase</button>
+        <button type="button" id="btn-avancar-vitoria" class="btn btn-success">Próxima Fase →</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
